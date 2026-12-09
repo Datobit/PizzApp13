@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zarządzanie Sesjami Kierowców</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    
+    .header-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    h1 {
+      color: white;
+      font-size: 3em;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .back-btn {
+      background: white;
+      color: hsl(25 95% 53%);
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .back-btn:hover {
+      box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+      background: linear-gradient(135deg, #ffffff, #f0f0f0);
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .card:hover {
+      box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+    }
+    
+    .card h2 {
+      color: hsl(25 95% 53%);
+      margin-bottom: 24px;
+      font-size: 1.3em;
+      font-weight: 700;
+      border-bottom: 3px solid hsl(25 95% 53%);
+      padding-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .section-divider {
+      margin: 28px 0;
+      border: none;
+      border-top: 2px dashed #e5e7eb;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      color: #1f2937;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .form-group select,
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      background: white;
+    }
+    
+    .form-group select:focus,
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      color: white;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+    }
+    
+    .btn-primary:hover {
+      box-shadow: 0 10px 30px rgba(249, 115, 22, 0.5);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+    
+    .btn-success:hover {
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+    
+    .btn-danger:hover {
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.5);
+    }
+    
+    .sesja-item {
+      background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .sesja-item:hover {
+      border-color: #667eea;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+    }
+    
+    .sesja-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .sesja-header h3 {
+      color: #1f2937;
+      font-size: 1.4em;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .sesja-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: rgba(102, 126, 234, 0.05);
+      border-radius: 10px;
+    }
+    
+    .sesja-info strong {
+      color: #374151;
+    }
+    
+    .saldo {
+      font-size: 1.8em;
+      font-weight: 800;
+      text-align: center;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .saldo.positive {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      color: #065f46;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+    
+    .saldo.negative {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+      color: #991b1b;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+    
+    .transakcja-form {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 12px;
+      border: 2px dashed #e5e7eb;
+    }
+    
+    .transakcja-form input {
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    
+    /* Ukryj przyciski strzałek w polach numerycznych */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    
+    .transakcja-form input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .transakcja-buttons {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+    }
+    
+    .transakcja-form button {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .btn-wplyw {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-wplyw:hover {
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+    }
+    
+    .btn-wydatek {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    
+    .btn-wydatek:hover {
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 20px;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    th {
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      color: white;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 13px;
+    }
+    
+    th:first-child {
+      border-top-left-radius: 12px;
+    }
+    
+    th:last-child {
+      border-top-right-radius: 12px;
+    }
+    
+    tr:last-child td {
+      border-bottom: none;
+    }
+    
+    tbody tr {
+      background: white;
+    }
+    
+    tbody tr:hover {
+      background: #f9fafb;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    tbody tr:nth-child(even) {
+      background: #fafbfc;
+    }
+    
+    .wplyw {
+      color: #10b981;
+      font-weight: 700;
+    }
+    
+    .wydatek {
+      color: #ef4444;
+      font-weight: 700;
+    }
+    
+    .historia-item {
+      background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    
+    .historia-item:hover {
+      border-color: #667eea;
+      box-shadow: 0 12px 28px rgba(102, 126, 234, 0.25);
+    }
+    
+    .historia-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .historia-header h3 {
+      color: #1f2937;
+      font-size: 1.3em;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .historia-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 14px;
+      color: #6b7280;
+      padding: 12px;
+      background: rgba(102, 126, 234, 0.05);
+      border-radius: 10px;
+    }
+    
+    .historia-details strong {
+      color: #374151;
+    }
+    
+    .transakcje-list {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 2px dashed #e5e7eb;
+    }
+    
+    .transakcje-list.visible {
+      display: block;
+    }
+    
+    .refresh-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .refresh-btn:hover {
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .badge-active {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      color: #065f46;
+    }
+    
+    @media (max-width: 1200px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2em;
+      }
+      
+      .transakcja-form {
+        grid-template-columns: 1fr;
+      }
+      
+      .historia-details {
+        grid-template-columns: 1fr;
+      }
+      
+      .sesja-info {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* Klawiatura ekranowa */
+    .keyboard-container {
+      background: #1f2937;
+      padding: 16px;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+    
+    .keyboard-row {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    
+    .keyboard-row.row-numbers {
+      grid-template-columns: repeat(10, 1fr);
+    }
+    
+    .keyboard-row.row-qwerty {
+      grid-template-columns: repeat(10, 1fr);
+    }
+    
+    .keyboard-row.row-asdf {
+      grid-template-columns: repeat(9, 1fr);
+    }
+    
+    .keyboard-row.row-zxcv {
+      grid-template-columns: 0.8fr repeat(7, 1fr) 1.2fr;
+    }
+    
+    .keyboard-row.row-bottom {
+      grid-template-columns: 1.5fr 0.8fr 0.6fr 3fr 0.6fr 1.5fr;
+    }
+    
+    .keyboard-row.row-polish {
+      grid-template-columns: repeat(9, 1fr);
+    }
+    
+    .key {
+      background: #4b5563;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    
+    .key:hover {
+      background: #6b7280;
+    }
+    
+    .key:active {
+      background: #9ca3af;
+      transform: scale(0.95);
+    }
+    
+    .key.special {
+      background: #374151;
+      font-size: 14px;
+    }
+    
+    .key.shift.active,
+    .key.pl.active {
+      background: #0d9488;
+    }
+    
+    .key.enter {
+      background: #14b8a6;
+    }
+    
+    .key.enter:hover {
+      background: #0d9488;
+    }
+    
+    .key.polish-row {
+      background: #0f766e;
+    }
+    
+    .key.polish-row:hover {
+      background: #0d9488;
+    }
+    
+    /* Modal do zamykania sesji */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.2s ease-out;
+    }
+    
+    .modal-overlay.show {
+      display: flex;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    .modal-dialog {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.3s ease-out;
+    }
+    
+    .modal-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    
+    .modal-title {
+      color: #1f2937;
+      font-size: 1.5em;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    
+    .modal-message {
+      color: #4b5563;
+      font-size: 1.1em;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    
+    .modal-amount {
+      color: hsl(25 95% 53%);
+      font-size: 1.8em;
+      font-weight: 800;
+      margin: 16px 0;
+    }
+    
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 32px;
+    }
+    
+    .modal-btn {
+      padding: 16px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .modal-btn-cancel {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .modal-btn-cancel:hover {
+      background: #d1d5db;
+    }
+    
+    .modal-btn-confirm {
+      background: #dc2626;
+      color: white;
+    }
+    
+    .modal-btn-confirm:hover {
+      background: #b91c1c;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-section">
+      <h1>Zarządzanie Sesjami Kierowców</h1>
+      <div style="display: flex; gap: 12px;">
+        <button class="back-btn" onclick="window.location.href='http://localhost:3000'">
+          Formularz zamowienia
+        </button>
+        <button class="back-btn" onclick="window.location.href='/'">
+          POZ
+        </button>
+      </div>
+    </div>
+    
+    <div class="grid">
+      <!-- Lewa kolumna: Otwieranie sesji -->
+      <div class="card" style="padding: 20px;">
+        <h2 style="margin-bottom: 16px; font-size: 1.3em;">Rozpocznij nową sesję</h2>
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="kierowcaSelect" style="margin-bottom: 6px;">Wybierz kierowcę:</label>
+          <select id="kierowcaSelect" style="padding: 10px 12px;">
+            <option value="">-- Wybierz --</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="otworzSesje()" style="width: auto; padding: 10px 24px; margin-bottom: 0;">Otwórz sesję</button>
+        
+        <hr class="section-divider" style="margin: 20px 0;">
+        
+        <h3 style="color: #374151; margin-bottom: 12px; font-size: 0.9em; font-weight: 600;">Dodaj nowego kierowcę</h3>
+        <div style="display: flex; gap: 8px; align-items: flex-end;">
+          <div style="flex: 1;">
+            <label for="nowyKierowca" style="font-size: 10px; display: block; margin-bottom: 4px; font-weight: 600; color: #1f2937;">Imię kierowcy:</label>
+            <input type="text" id="nowyKierowca" placeholder="np. Jan" style="width: 100%; padding: 6px 10px; font-size: 12px; border: 2px solid #e5e7eb; border-radius: 8px;">
+          </div>
+          <button class="btn btn-success" onclick="dodajKierowce()" style="width: auto; padding: 6px 16px; font-size: 11px; margin-bottom: 0; white-space: nowrap;">Dodaj</button>
+        </div>
+      </div>
+      
+      <!-- Prawa kolumna: Aktywne sesje -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+          <h2 style="margin-bottom: 0; font-size: 1.3em;">Aktywne sesje</h2>
+          <button onclick="odswiezSesje()" class="refresh-btn">
+            Odśwież
+          </button>
+        </div>
+        <div id="aktywneSesje">
+          <div class="empty-state">
+            <p>Brak aktywnych sesji</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Historia -->
+    <div class="card">
+      <h2 style="font-size: 1.3em;">Historia zamkniętych sesji</h2>
+      <div id="historia">
+        <div class="empty-state">
+          <p>Ładowanie...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+
+  <script>
+    let kierowcy = [];
+    let aktywneSesje = [];
+    
+    // Załaduj dane na start
+    async function init() {
+      await zaladujKierowcow();
+      await zaladujAktywneSesje();
+      await zaladujHistorie();
+    }
+    
+    async function zaladujKierowcow() {
+      try {
+        const res = await fetch('/api/kierowcy');
+        kierowcy = await res.json();
+        
+        const select = document.getElementById('kierowcaSelect');
+        select.innerHTML = '<option value="">-- Wybierz --</option>';
+        
+        kierowcy.forEach(k => {
+          const option = document.createElement('option');
+          option.value = k.id;
+          option.textContent = k.nazwa;
+          select.appendChild(option);
+        });
+      } catch (error) {
+        alert('Błąd ładowania kierowców: ' + error.message);
+      }
+    }
+    
+    async function zaladujAktywneSesje() {
+      try {
+        const res = await fetch('/api/sesje/aktywne');
+        aktywneSesje = await res.json();
+        
+        const container = document.getElementById('aktywneSesje');
+        
+        if (aktywneSesje.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <p>Brak aktywnych sesji</p>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = '';
+        aktywneSesje.forEach(sesja => {
+          const div = document.createElement('div');
+          div.className = 'sesja-item';
+          
+          const saldo = parseFloat(sesja.saldo_aktualne || 0);
+          const saldoClass = saldo >= 0 ? 'positive' : 'negative';
+          
+          const dataOtwarcia = new Date(sesja.data_otwarcia).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          
+          div.innerHTML = `
+            <div class="sesja-header">
+              <h3>${sesja.kierowca_nazwa}</h3>
+              <span class="badge badge-active">Aktywna</span>
+            </div>
+            <div class="sesja-info">
+              <div><strong>Rozpoczęcie:</strong> ${dataOtwarcia}</div>
+              <div><strong>Status:</strong> W trakcie</div>
+            </div>
+            <div class="saldo ${saldoClass}">
+              Saldo: ${saldo.toFixed(2)} PLN
+            </div>
+            <div class="transakcja-form">
+              <input type="text" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" id="kwota_${sesja.id}" placeholder="Kwota (PLN)" onfocus="setActiveInput(this)">
+              <input type="text" id="opis_${sesja.id}" placeholder="Opis transakcji" onfocus="setActiveInput(this)">
+              <div class="transakcja-buttons">
+                <button class="btn-wplyw" onclick="dodajTransakcje(${sesja.id}, 'wplyw')">
+                  Wpływ
+                </button>
+                <button class="btn-wydatek" onclick="dodajTransakcje(${sesja.id}, 'wydatek')">
+                  Wydatek
+                </button>
+              </div>
+            </div>
+            
+            <!-- Klawiatura ekranowa -->
+            <div class="keyboard-container" id="keyboard_${sesja.id}">
+              <!-- Będzie generowana przez JS -->
+            </div>
+            
+            <div id="transakcje_aktywne_${sesja.id}" style="margin-top: 20px;">
+              <h4 style="color: #374151; margin-bottom: 12px; font-size: 1em; font-weight: 700;">Ostatnie transakcje:</h4>
+              <div style="text-align: center; color: #9ca3af; padding: 20px;">Ładowanie...</div>
+            </div>
+            <button class="btn btn-danger" onclick="zamknijSesje(${sesja.id}, '${sesja.kierowca_nazwa}', ${saldo})">
+              Zamknij sesję
+            </button>
+          `;
+          
+          container.appendChild(div);
+          
+          // Wygeneruj klawiaturę dla tej sesji
+          generateKeyboard(sesja.id);
+          
+          // Załaduj transakcje dla aktywnej sesji
+          zaladujTransakcjeAktywnej(sesja.id);
+        });
+      } catch (error) {
+        alert('Błąd ładowania aktywnych sesji: ' + error.message);
+      }
+    }
+    
+    async function zaladujHistorie() {
+      try {
+        const res = await fetch('/api/sesje/historia');
+        const historia = await res.json();
+        
+        const container = document.getElementById('historia');
+        
+        if (historia.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <p>Brak zamkniętych sesji</p>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = '';
+        historia.forEach(sesja => {
+          const div = document.createElement('div');
+          div.className = 'historia-item';
+          div.onclick = () => toggleTransakcje(sesja.id);
+          
+          const dataOtwarcia = new Date(sesja.data_otwarcia).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const dataZamkniecia = new Date(sesja.data_zamkniecia).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const saldo = parseFloat(sesja.saldo_koncowe || 0);
+          
+          div.innerHTML = `
+            <div class="historia-header">
+              <h3>${sesja.kierowca_nazwa}</h3>
+              <span style="font-size: 1.4em; font-weight: 800; color: ${saldo >= 0 ? '#10b981' : '#ef4444'}; display: flex; align-items: center; gap: 6px;">
+                ${saldo.toFixed(2)} PLN
+              </span>
+            </div>
+            <div class="historia-details">
+              <div><strong>Otwarcie:</strong> ${dataOtwarcia}</div>
+              <div><strong>Zamknięcie:</strong> ${dataZamkniecia}</div>
+            </div>
+            <div id="transakcje_${sesja.id}" class="transakcje-list">
+              <div style="text-align: center; color: #9ca3af; padding: 20px;">Ładowanie transakcji...</div>
+            </div>
+          `;
+          
+          container.appendChild(div);
+        });
+      } catch (error) {
+        alert('Błąd ładowania historii: ' + error.message);
+      }
+    }
+    
+    async function zaladujTransakcjeAktywnej(sesjaId) {
+      const container = document.getElementById(`transakcje_aktywne_${sesjaId}`);
+      
+      try {
+        const res = await fetch(`/api/sesje/${sesjaId}/transakcje`);
+        const transakcje = await res.json();
+        
+        if (transakcje.length === 0) {
+          container.innerHTML = `
+            <h4 style="color: #374151; margin-bottom: 12px; font-size: 0.9em;">Ostatnie transakcje:</h4>
+            <p style="text-align: center; color: #9ca3af; font-size: 0.85em;">Brak transakcji</p>
+          `;
+        } else {
+          // Pokaż wszystkie transakcje i zamówienia (najnowsze na górze)
+          const wszystkie = transakcje.slice().reverse();
+          
+          let html = `<h4 style="color: #374151; margin-bottom: 12px; font-size: 0.9em;">Wszystkie transakcje (${transakcje.length}):</h4>`;
+          html += '<table style="font-size: 0.85em;"><thead><tr><th>Data</th><th>Typ</th><th>Kwota</th><th>Forma</th><th>Opis</th><th>Akcje</th></tr></thead><tbody>';
+          
+          wszystkie.forEach(item => {
+            // Jeśli to zamówienie online
+            if (item.typ === 'zamowienie_online') {
+              const z = item.zamowienie;
+              const data = new Date(z.created_at).toLocaleString('pl-PL', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+              });
+              const kwota = parseFloat(z.cena_calkowita).toFixed(2);
+              
+              html += `
+                <tr>
+                  <td>${data}</td>
+                  <td>Wpływ (online)</td>
+                  <td>${kwota} PLN</td>
+                  <td>Online</td>
+                  <td>Zamówienie - ${z.adres || z.telefon}</td>
+                  <td><a href="http://localhost:3000/poz" target="_blank" style="color: hsl(25 95% 53%); text-decoration: none; font-weight: 600;">📋 Otwórz POZ</a></td>
+                </tr>
+              `;
+            }
+            // Jeśli to transakcja
+            else if (item.typ === 'transakcja') {
+              const t = item.transakcja;
+              const data = new Date(t.data_utworzenia).toLocaleString('pl-PL', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+              });
+              const kwota = parseFloat(t.kwota).toFixed(2);
+              const formaPlatnosci = t.forma_platnosci ? t.forma_platnosci.toLowerCase() : 'manualny';
+              let typ = '';
+              let className = '';
+              
+              // Transakcje z kartą i online - czarna czcionka, nie wlicza się do salda
+              if (formaPlatnosci === 'karta' || formaPlatnosci === 'online') {
+                typ = t.typ === 'wplyw' ? `Wpływ (${formaPlatnosci})` : `Wydatek (${formaPlatnosci})`;
+                className = '';
+              }
+              // Transakcje z gotówką - zielona czcionka, wlicza się do salda
+              else if (formaPlatnosci === 'gotowka') {
+                typ = t.typ === 'wplyw' ? 'Wpływ' : 'Wydatek';
+                className = t.typ === 'wplyw' ? 'wplyw' : 'wydatek';
+              }
+              // Transakcje manualne - standardowe kolory
+              else {
+                typ = t.typ === 'wplyw' ? 'Wpływ' : 'Wydatek';
+                className = t.typ === 'wplyw' ? 'wplyw' : 'wydatek';
+              }
+              
+              const formaLabel = formaPlatnosci === 'gotowka' ? 'Gotówka' : 
+                                formaPlatnosci === 'karta' ? 'Karta' :
+                                formaPlatnosci === 'online' ? 'Online' : 'Manualny';
+              
+              // Określ akcje - edycja tylko dla transakcji bez zamowienie_id (manualnych)
+              let akcje = '';
+              if (t.zamowienie_id) {
+                // Transakcja z zamówieniem - link do POZ
+                akcje = `<a href="http://localhost:3000/poz" target="_blank" style="color: hsl(25 95% 53%); text-decoration: none; font-weight: 600;">📋 Edytuj w POZ</a>`;
+              } else {
+                // Transakcja manualna - przyciski edycji i usunięcia (każdy zajmuje 50% szerokości)
+                akcje = `
+                  <div style="display: flex; width: 100%; height: 100%; gap: 0;">
+                    <button onclick="editTransakcja(${t.id})" style="flex: 1; background: #3b82f6; color: white; border: none; padding: 12px 6px; cursor: pointer; font-size: 1em; border-right: 1px solid #1e40af;">✏️ Edytuj</button>
+                    <button onclick="deleteTransakcja(${t.id})" style="flex: 1; background: #ef4444; color: white; border: none; padding: 12px 6px; cursor: pointer; font-size: 1em;">🗑️ Usuń</button>
+                  </div>
+                `;
+              }
+              
+              html += `
+                <tr data-transakcja-id="${t.id}">
+                  <td>${data}</td>
+                  <td class="${className}">${typ}</td>
+                  <td class="${className}">${kwota} PLN</td>
+                  <td>${formaLabel}</td>
+                  <td>${t.opis || '-'}</td>
+                  <td>${akcje}</td>
+                </tr>
+              `;
+            }
+          });
+          
+          html += '</tbody></table>';
+          
+          container.innerHTML = html;
+        }
+      } catch (error) {
+        container.innerHTML = `
+          <h4 style="color: #374151; margin-bottom: 12px; font-size: 0.9em;">Ostatnie transakcje:</h4>
+          <p style="color: #ef4444; text-align: center; font-size: 0.85em;">Błąd: ${error.message}</p>
+        `;
+      }
+    }
+    
+    async function toggleTransakcje(sesjaId) {
+      const container = document.getElementById(`transakcje_${sesjaId}`);
+      
+      if (container.classList.contains('visible')) {
+        container.classList.remove('visible');
+        return;
+      }
+      
+      try {
+        const res = await fetch(`/api/sesje/${sesjaId}/transakcje`);
+        const transakcje = await res.json();
+        
+        if (transakcje.length === 0) {
+          container.innerHTML = '<p style="text-align: center; color: #9ca3af;">Brak transakcji</p>';
+        } else {
+          let html = '<table><thead><tr><th>Data</th><th>Typ</th><th>Kwota</th><th>Forma</th><th>Opis</th></tr></thead><tbody>';
+          
+          transakcje.forEach(t => {
+            const data = new Date(t.data_utworzenia).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const kwota = parseFloat(t.kwota).toFixed(2);
+            // Poprawka: sprawdzaj dokładnie wartość forma_platnosci
+            const formaPlatnosci = t.forma_platnosci ? t.forma_platnosci.toLowerCase() : 'manualny';
+            let typ = '';
+            let className = '';
+            
+            // Transakcje z kartą i online - czarna czcionka, nie wlicza się do salda
+            if (formaPlatnosci === 'karta' || formaPlatnosci === 'online') {
+              typ = t.typ === 'wplyw' ? `Wpływ (${formaPlatnosci})` : `Wydatek (${formaPlatnosci})`;
+              className = '';
+            }
+            // Transakcje z gotówką - zielona czcionka, wlicza się do salda
+            else if (formaPlatnosci === 'gotowka') {
+              typ = t.typ === 'wplyw' ? 'Wpływ' : 'Wydatek';
+              className = t.typ === 'wplyw' ? 'wplyw' : 'wydatek';
+            }
+            // Transakcje manualne - standardowe kolory
+            else {
+              typ = t.typ === 'wplyw' ? 'Wpływ' : 'Wydatek';
+              className = t.typ === 'wplyw' ? 'wplyw' : 'wydatek';
+            }
+            
+            const formaLabel = formaPlatnosci === 'gotowka' ? 'Gotówka' : 
+                              formaPlatnosci === 'karta' ? 'Karta' :
+                              formaPlatnosci === 'online' ? 'Online' : 'Manualny';
+            
+            html += `
+              <tr>
+                <td>${data}</td>
+                <td class="${className}">${typ}</td>
+                <td class="${className}">${kwota} PLN</td>
+                <td>${formaLabel}</td>
+                <td>${t.opis || '-'}</td>
+              </tr>
+            `;
+          });
+          
+          html += '</tbody></table>';
+          container.innerHTML = html;
+        }
+        
+        container.classList.add('visible');
+      } catch (error) {
+        container.innerHTML = `<p style="color: #ef4444; text-align: center;">Błąd: ${error.message}</p>`;
+        container.classList.add('visible');
+      }
+    }
+    
+    async function dodajKierowce() {
+      const input = document.getElementById('nowyKierowca');
+      const nazwa = input.value.trim();
+      
+      if (!nazwa) {
+        showNotification('Podaj imię kierowcy!', 'error');
+        return;
+      }
+      
+      try {
+        const res = await fetch('/api/kierowcy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nazwa })
+        });
+        
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.error);
+        }
+        
+        input.value = '';
+        showNotification('Kierowca dodany pomyślnie!', 'success');
+        await zaladujKierowcow();
+      } catch (error) {
+        showNotification('Błąd: ' + error.message, 'error');
+      }
+    }
+    
+    async function otworzSesje() {
+      const select = document.getElementById('kierowcaSelect');
+      const kierowcaId = select.value;
+      
+      if (!kierowcaId) {
+        showNotification('Wybierz kierowcę!', 'error');
+        return;
+      }
+      
+      try {
+        const res = await fetch('/api/sesje/otworz', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kierowca_id: kierowcaId })
+        });
+        
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.error);
+        }
+        
+        select.value = '';
+        showNotification('Sesja otwarta pomyślnie!', 'success');
+        await zaladujAktywneSesje();
+      } catch (error) {
+        showNotification('Błąd: ' + error.message, 'error');
+      }
+    }
+    
+    async function dodajTransakcje(sesjaId, typ) {
+      const kwotaInput = document.getElementById(`kwota_${sesjaId}`);
+      const opisInput = document.getElementById(`opis_${sesjaId}`);
+      
+      const kwota = parseFloat(kwotaInput.value);
+      const opis = opisInput.value.trim();
+      
+      if (!kwota || kwota <= 0) {
+        showNotification('Podaj prawidłową kwotę!', 'error');
+        return;
+      }
+      
+      try {
+        const res = await fetch('/api/transakcje', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sesja_id: sesjaId, typ, kwota, opis })
+        });
+        
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.error);
+        }
+        
+        // Wyczyść pola
+        kwotaInput.value = '';
+        opisInput.value = '';
+        
+        const typNazwa = typ === 'wplyw' ? 'Wpływ' : 'Wydatek';
+        showNotification(`${typNazwa} ${kwota.toFixed(2)} PLN dodany!`, 'success');
+        
+        // Odśwież saldo i transakcje
+        await zaladujAktywneSesje();
+      } catch (error) {
+        showNotification('Błąd: ' + error.message, 'error');
+      }
+    }
+    
+    let pendingCloseSession = null;
+    
+    async function zamknijSesje(sesjaId, kierowcaNazwa, saldo) {
+      // Przechowaj dane do późniejszego użycia
+      pendingCloseSession = { sesjaId, kierowcaNazwa, saldo };
+      
+      // Ustaw treść modala
+      const messageEl = document.getElementById('modalMessage');
+      const amountEl = document.getElementById('modalAmount');
+      
+      if (saldo >= 0) {
+        messageEl.textContent = `Kierowca ${kierowcaNazwa} musi oddać do kasy:`;
+        amountEl.textContent = `${saldo.toFixed(2)} PLN`;
+      } else {
+        messageEl.textContent = `Kierowca ${kierowcaNazwa} ma niedobór:`;
+        amountEl.textContent = `${Math.abs(saldo).toFixed(2)} PLN`;
+        amountEl.style.color = '#dc2626';
+      }
+      
+      // Pokaż modal
+      document.getElementById('closeSessionModal').classList.add('show');
+    }
+    
+    function hideCloseSessionModal() {
+      document.getElementById('closeSessionModal').classList.remove('show');
+      pendingCloseSession = null;
+    }
+    
+    async function confirmCloseSession() {
+      if (!pendingCloseSession) return;
+      
+      const { sesjaId, kierowcaNazwa } = pendingCloseSession;
+      
+      // Ukryj modal
+      hideCloseSessionModal();
+      
+      try {
+        const res = await fetch('/api/sesje/zamknij', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sesja_id: sesjaId })
+        });
+        
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.error);
+        }
+        
+        showNotification(`Sesja kierowcy ${kierowcaNazwa} zamknięta!`, 'success');
+        await zaladujAktywneSesje();
+        await zaladujHistorie();
+      } catch (error) {
+        showNotification('Błąd: ' + error.message, 'error');
+      }
+    }
+
+    async function odswiezSesje() {
+      const button = event.target.closest('button');
+      const originalHTML = button.innerHTML;
+      button.innerHTML = 'Odświeżanie...';
+      button.disabled = true;
+      
+      try {
+        // Zapisz poprzednie saldo każdej sesji
+        const poprzednieSalda = {};
+        aktywneSesje.forEach(s => {
+          poprzednieSalda[s.id] = parseFloat(s.saldo_aktualne || 0);
+        });
+        
+        // Odśwież dane sesji (pobierze aktualne salda z bazy)
+        await zaladujAktywneSesje();
+        
+        // Sprawdź czy są zmiany w saldach
+        let wykrytoZmiany = false;
+        aktywneSesje.forEach(s => {
+          const poprzednieSaldo = poprzednieSalda[s.id];
+          const aktualneSaldo = parseFloat(s.saldo_aktualne || 0);
+          if (poprzednieSaldo !== undefined && Math.abs(poprzednieSaldo - aktualneSaldo) > 0.01) {
+            wykrytoZmiany = true;
+          }
+        });
+        
+        // Pokaż powiadomienie
+        showNotification(
+          wykrytoZmiany ? 'Sesje zaktualizowane - wykryto zmiany w saldach' : 'Sesje zaktualizowane',
+          wykrytoZmiany ? 'success-highlight' : 'success'
+        );
+        
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+      } catch (error) {
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+        showNotification('Błąd podczas odświeżania: ' + error.message, 'error');
+      }
+    }
+    
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = `notification notification-${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.classList.add('fade-out');
+        setTimeout(() => notification.remove(), 300);
+      }, 3500);
+    }
+    
+    // Dodaj style dla notyfikacji i animacji
+    const style = document.createElement('style');
+    style.textContent = `
+      .notification {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        padding: 18px 28px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        z-index: 10000;
+        max-width: 400px;
+        font-size: 15px;
+      }
+      
+      .notification-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      }
+      
+      .notification-success-highlight {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      }
+      
+      .notification-error {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // Inicjalizacja
+    init();
+    
+    // ========== KLAWIATURA EKRANOWA ==========
+    let activeInput = null;
+    let capsLock = false;
+    let showPolishChars = true;
+    let keyboardType = 'text'; // 'text' lub 'numeric'
+    
+    function setActiveInput(input) {
+      activeInput = input;
+      // Zapewnij że pole ma fokus
+      input.focus();
+    }
+    
+    function insertText(text) {
+      if (!activeInput) return;
+      
+      // Zapewnij że pole ma fokus przed operacją
+      activeInput.focus();
+      
+      // Użyj aktualnej pozycji kursora
+      const start = activeInput.selectionStart ?? activeInput.value.length;
+      const end = activeInput.selectionEnd ?? activeInput.value.length;
+      const currentValue = activeInput.value;
+      const newValue = currentValue.substring(0, start) + text + currentValue.substring(end);
+      
+      activeInput.value = newValue;
+      
+      // Trigger input event to update any listeners
+      activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+      
+      // Set cursor position after inserted text
+      const newPos = start + text.length;
+      activeInput.setSelectionRange(newPos, newPos);
+      activeInput.focus();
+    }
+    
+    function deleteChar() {
+      if (!activeInput) return;
+      
+      // Zapewnij że pole ma fokus przed operacją
+      activeInput.focus();
+      
+      const start = activeInput.selectionStart ?? activeInput.value.length;
+      const end = activeInput.selectionEnd ?? activeInput.value.length;
+      const currentValue = activeInput.value;
+      
+      if (start === end && start > 0) {
+        // Usuń jeden znak przed kursorem
+        const newValue = currentValue.substring(0, start - 1) + currentValue.substring(start);
+        activeInput.value = newValue;
+        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        activeInput.setSelectionRange(start - 1, start - 1);
+        activeInput.focus();
+      } else if (start !== end) {
+        // Usuń zaznaczony tekst
+        const newValue = currentValue.substring(0, start) + currentValue.substring(end);
+        activeInput.value = newValue;
+        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        activeInput.setSelectionRange(start, start);
+        activeInput.focus();
+      }
+    }
+    
+    function generateKeyboard(sesjaId) {
+      const container = document.getElementById(`keyboard_${sesjaId}`);
+      if (!container) return;
+      
+      container.innerHTML = `
+        <div id="keyboard_text_${sesjaId}" class="keyboard-text">
+          <!-- Rząd 1: Cyfry -->
+          <div class="keyboard-row row-numbers">
+            ${['1','2','3','4','5','6','7','8','9','0'].map(k => 
+              `<button class="key" onclick="insertText('${k}')">${k}</button>`
+            ).join('')}
+          </div>
+          
+          <!-- Rząd polskich znaków (ukryty domyślnie) -->
+          <div id="polish_row_${sesjaId}" class="keyboard-row row-polish" style="display: grid; background: #0f766e; padding: 8px; border-radius: 6px; margin-bottom: 6px;">
+            ${['Ą','Ć','Ę','Ł','Ń','Ó','Ś','Ź','Ż'].map(k => 
+              `<button class="key polish-row" onclick="insertText(capsLock ? '${k}' : '${k.toLowerCase()}')">${k}</button>`
+            ).join('')}
+          </div>
+          
+          <!-- Rząd 2: QWERTYUIOP -->
+          <div class="keyboard-row row-qwerty">
+            ${['Q','W','E','R','T','Y','U','I','O','P'].map(k => 
+              `<button class="key" onclick="insertText(capsLock ? '${k}' : '${k.toLowerCase()}')">${k}</button>`
+            ).join('')}
+          </div>
+          
+          <!-- Rząd 3: ASDFGHJKL -->
+          <div class="keyboard-row row-asdf">
+            ${['A','S','D','F','G','H','J','K','L'].map(k => 
+              `<button class="key" onclick="insertText(capsLock ? '${k}' : '${k.toLowerCase()}')">${k}</button>`
+            ).join('')}
+          </div>
+          
+          <!-- Rząd 4: Shift, ZXCVBNM, Backspace -->
+          <div class="keyboard-row row-zxcv">
+            <button class="key special shift" id="shift_${sesjaId}" onclick="toggleCapsLock(${sesjaId})">
+              <span id="shift_icon_${sesjaId}">⇧</span>
+            </button>
+            ${['Z','X','C','V','B','N','M'].map(k => 
+              `<button class="key" onclick="insertText(capsLock ? '${k}' : '${k.toLowerCase()}')">${k}</button>`
+            ).join('')}
+            <button class="key special" style="background: #dc2626; font-weight: bold;" onclick="deleteChar()">⌫</button>
+          </div>
+          
+          <!-- Rząd 5: 123, PL, przecinek, spacja, kropka, enter -->
+          <div class="keyboard-row row-bottom">
+            <button class="key special" onclick="switchToNumeric(${sesjaId})">123</button>
+            <button class="key special pl" id="pl_${sesjaId}" onclick="togglePolish(${sesjaId})">PL</button>
+            <button class="key" onclick="insertText('/')">/</button>
+            <button class="key" onclick="insertText(' ')"></button>
+            <button class="key" onclick="insertText('.')">.</button>
+            <button class="key special enter" onclick="if(activeInput)activeInput.blur()">↵</button>
+          </div>
+        </div>
+        
+        <div id="keyboard_numeric_${sesjaId}" class="keyboard-numeric" style="display: none;">
+          <!-- Rząd 1: 7 8 9 -->
+          <div class="keyboard-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="key" onclick="insertText('7')">7</button>
+            <button class="key" onclick="insertText('8')">8</button>
+            <button class="key" onclick="insertText('9')">9</button>
+          </div>
+          
+          <!-- Rząd 2: 4 5 6 -->
+          <div class="keyboard-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="key" onclick="insertText('4')">4</button>
+            <button class="key" onclick="insertText('5')">5</button>
+            <button class="key" onclick="insertText('6')">6</button>
+          </div>
+          
+          <!-- Rząd 3: 1 2 3 -->
+          <div class="keyboard-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="key" onclick="insertText('1')">1</button>
+            <button class="key" onclick="insertText('2')">2</button>
+            <button class="key" onclick="insertText('3')">3</button>
+          </div>
+          
+          <!-- Rząd 4: . 0 DEL -->
+          <div class="keyboard-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="key" onclick="insertText('.')">.</button>
+            <button class="key" onclick="insertText('0')">0</button>
+            <button class="key special" onclick="deleteChar()" style="background: #ef4444;">DEL</button>
+          </div>
+          
+          <!-- Rząd 5: ABC, Enter -->
+          <div class="keyboard-row" style="grid-template-columns: 2fr 1fr;">
+            <button class="key special" onclick="switchToText(${sesjaId})">ABC</button>
+            <button class="key special enter" onclick="if(activeInput)activeInput.blur()">↵</button>
+          </div>
+        </div>
+      `;
+    }
+    
+    function toggleCapsLock(sesjaId) {
+      capsLock = !capsLock;
+      const btn = document.getElementById(`shift_${sesjaId}`);
+      const icon = document.getElementById(`shift_icon_${sesjaId}`);
+      if (btn) {
+        btn.classList.toggle('active', capsLock);
+      }
+      if (icon) {
+        icon.textContent = capsLock ? '⇪' : '⇧';
+      }
+      updatePolishKeys(sesjaId);
+    }
+    
+    function togglePolish(sesjaId) {
+      showPolishChars = !showPolishChars;
+      const polishRow = document.getElementById(`polish_row_${sesjaId}`);
+      const plBtn = document.getElementById(`pl_${sesjaId}`);
+      
+      if (polishRow) {
+        polishRow.style.display = showPolishChars ? 'grid' : 'none';
+      }
+      if (plBtn) {
+        plBtn.classList.toggle('active', showPolishChars);
+      }
+    }
+    
+    function updatePolishKeys(sesjaId) {
+      const polishRow = document.getElementById(`polish_row_${sesjaId}`);
+      if (!polishRow) return;
+      
+      const buttons = polishRow.querySelectorAll('button');
+      const chars = ['Ą','Ć','Ę','Ł','Ń','Ó','Ś','Ź','Ż'];
+      
+      buttons.forEach((btn, idx) => {
+        const char = chars[idx];
+        btn.textContent = capsLock ? char : char.toLowerCase();
+        btn.onclick = () => insertText(capsLock ? char : char.toLowerCase());
+      });
+    }
+    
+    function switchToNumeric(sesjaId) {
+      const textKeyboard = document.getElementById(`keyboard_text_${sesjaId}`);
+      const numericKeyboard = document.getElementById(`keyboard_numeric_${sesjaId}`);
+      
+      if (textKeyboard) textKeyboard.style.display = 'none';
+      if (numericKeyboard) numericKeyboard.style.display = 'block';
+    }
+    
+    function switchToText(sesjaId) {
+      const textKeyboard = document.getElementById(`keyboard_text_${sesjaId}`);
+      const numericKeyboard = document.getElementById(`keyboard_numeric_${sesjaId}`);
+      
+      if (textKeyboard) textKeyboard.style.display = 'block';
+      if (numericKeyboard) numericKeyboard.style.display = 'none';
+    }
+    
+    // Funkcje edycji i usuwania transakcji manualnych
+    let editingTransakcjaId = null;
+    let editingTransakcjaData = null;
+    let selectedTyp = 'wydatek';
+    let selectedFormaPayment = 'gotowka';
+    
+    async function editTransakcja(transakcjaId) {
+      try {
+        // Pobierz dane transakcji
+        const res = await fetch(`/api/transakcje/${transakcjaId}`);
+        if (!res.ok) throw new Error('Nie można pobrać danych transakcji');
+        
+        const transakcja = await res.json();
+        
+        // Sprawdź czy to transakcja manualna
+        if (transakcja.zamowienie_id) {
+          alert('Ta transakcja jest powiązana z zamówieniem. Edytuj ją w POZ.');
+          return;
+        }
+        
+        // Zamknij poprzednią edycję jeśli istnieje
+        if (editingTransakcjaId) {
+          cancelEditTransakcja();
+        }
+        
+        editingTransakcjaId = transakcjaId;
+        editingTransakcjaData = transakcja;
+        
+        // Znajdź wiersz i dodaj wiersze edycji
+        const row = document.querySelector(`tr[data-transakcja-id="${transakcjaId}"]`);
+        if (!row) return;
+        
+        const editRow1 = document.createElement('tr');
+        editRow1.className = 'edit-row';
+        editRow1.innerHTML = `
+          <td colspan="2" style="border: 2px solid hsl(25 95% 53%); border-right: none; border-bottom: 2px solid hsl(25 95% 53%); padding: 12px; vertical-align: top;">
+            <button id="btn-wplyw" onclick="selectTyp('wplyw')" style="width: 100%; padding: 16px; margin-bottom: 8px; border: 2px solid #d1d5db; background: white; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.2s;">
+              Wpływ
+            </button>
+            <button id="btn-wydatek" onclick="selectTyp('wydatek')" style="width: 100%; padding: 16px; border: 2px solid #d1d5db; background: white; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.2s;">
+              Wydatek
+            </button>
+          </td>
+          <td style="border-top: 2px solid hsl(25 95% 53%); border-bottom: 2px solid hsl(25 95% 53%); padding: 12px;">
+            <input type="text" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" id="edit-kwota-inline" 
+              value="${parseFloat(transakcja.kwota)}" 
+              style="width: 100%; padding: 12px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 16px; transition: all 0.2s; box-sizing: border-box;"
+              onfocus="setActiveInput(this); this.style.borderColor='#3b82f6'; this.style.outline='none';"
+              onblur="this.style.borderColor='#d1d5db';" />
+          </td>
+          <td colspan="2" style="border-top: 2px solid hsl(25 95% 53%); border-bottom: 2px solid hsl(25 95% 53%); padding: 12px;">
+            <textarea id="edit-opis-inline" rows="4" 
+              style="width: 100%; padding: 12px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 16px; resize: vertical; transition: all 0.2s; box-sizing: border-box;"
+              onfocus="setActiveInput(this); this.style.borderColor='#3b82f6'; this.style.outline='none';"
+              onblur="this.style.borderColor='#d1d5db';">${transakcja.opis || ''}</textarea>
+          </td>
+          <td style="border: 2px solid hsl(25 95% 53%); border-left: none; border-bottom: 2px solid hsl(25 95% 53%); padding: 12px; vertical-align: top;">
+            <button onclick="saveEditedTransakcja()" style="width: 100%; padding: 16px; margin-bottom: 8px; background: #22c55e; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.2s;">
+              Zapisz
+            </button>
+            <button onclick="cancelEditTransakcja()" style="width: 100%; padding: 16px; background: #6b7280; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.2s;">
+              Anuluj
+            </button>
+          </td>
+        `;
+        
+        row.after(editRow1);
+        
+        // Ukryj przyciski edycji/usuń w oryginalnym wierszu
+        row.style.display = 'none';
+        
+        // Ustaw wybór typu
+        selectTyp(transakcja.typ);
+        
+      } catch (error) {
+        alert('Błąd: ' + error.message);
+      }
+    }
+    
+    function selectTyp(typ) {
+      selectedTyp = typ;
+      const btnWplyw = document.getElementById('btn-wplyw');
+      const btnWydatek = document.getElementById('btn-wydatek');
+      
+      if (typ === 'wplyw') {
+        btnWplyw.style.background = 'hsl(25 95% 53%)';
+        btnWplyw.style.color = 'white';
+        btnWplyw.style.borderColor = 'hsl(25 95% 53%)';
+        btnWydatek.style.background = 'white';
+        btnWydatek.style.color = 'black';
+        btnWydatek.style.borderColor = '#d1d5db';
+      } else {
+        btnWydatek.style.background = 'hsl(25 95% 53%)';
+        btnWydatek.style.color = 'white';
+        btnWydatek.style.borderColor = 'hsl(25 95% 53%)';
+        btnWplyw.style.background = 'white';
+        btnWplyw.style.color = 'black';
+        btnWplyw.style.borderColor = '#d1d5db';
+      }
+    }
+    
+    function selectForma(forma) {
+      selectedFormaPayment = forma;
+      const btnGotowka = document.getElementById('btn-gotowka');
+      const btnKarta = document.getElementById('btn-karta');
+      
+      // Reset wszystkich przycisków
+      [btnGotowka, btnKarta].forEach(btn => {
+        if (btn) {
+          btn.style.background = 'white';
+          btn.style.color = 'black';
+          btn.style.borderColor = '#d1d5db';
+        }
+      });
+      
+      // Podświetl wybrany
+      let selectedBtn;
+      if (forma === 'gotowka') selectedBtn = btnGotowka;
+      else if (forma === 'karta') selectedBtn = btnKarta;
+      
+      if (selectedBtn) {
+        selectedBtn.style.background = 'hsl(25 95% 53%)';
+        selectedBtn.style.color = 'white';
+        selectedBtn.style.borderColor = 'hsl(25 95% 53%)';
+      }
+    }
+    
+    function cancelEditTransakcja() {
+      if (!editingTransakcjaId) return;
+      
+      // Usuń wiersze edycji
+      document.querySelectorAll('.edit-row').forEach(row => row.remove());
+      
+      // Pokaż oryginalny wiersz
+      const originalRow = document.querySelector(`tr[data-transakcja-id="${editingTransakcjaId}"]`);
+      if (originalRow) {
+        originalRow.style.display = '';
+      }
+      
+      editingTransakcjaId = null;
+      editingTransakcjaData = null;
+    }
+    
+    async function saveEditedTransakcja() {
+      if (!editingTransakcjaId) return;
+      
+      // Pobierz wybrany typ ze zmiennej
+      const typ = selectedTyp;
+      
+      const kwota = parseFloat(document.getElementById('edit-kwota-inline').value);
+      
+      // Forma płatności - zawsze 'manualny' dla transakcji manualnych
+      const forma = 'manualny';
+      
+      const opis = document.getElementById('edit-opis-inline').value;
+      
+      if (!kwota || kwota <= 0) {
+        alert('Kwota musi być większa od 0');
+        return;
+      }
+      
+      try {
+        const res = await fetch(`/api/transakcje/${editingTransakcjaId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ typ, kwota, forma_platnosci: forma, opis })
+        });
+        
+        if (res.ok) {
+          location.reload();
+        } else {
+          const error = await res.json();
+          alert('Błąd: ' + error.message);
+        }
+      } catch (error) {
+        alert('Błąd: ' + error.message);
+      }
+    }
+    
+    async function deleteTransakcja(transakcjaId) {
+      if (!confirm('Czy na pewno chcesz usunąć tę transakcję?')) {
+        return;
+      }
+      
+      try {
+        const res = await fetch(`/api/transakcje/${transakcjaId}`, {
+          method: 'DELETE'
+        });
+        
+        if (res.ok) {
+          alert('Transakcja została usunięta');
+          location.reload();
+        } else {
+          const error = await res.json();
+          alert('Błąd usuwania transakcji: ' + error.message);
+        }
+      } catch (error) {
+        alert('Błąd: ' + error.message);
+      }
+    }
+  </script>
+  
+  <!-- Modal do zamykania sesji -->
+  <div id="closeSessionModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Czy na pewno chcesz zamknąć sesję?</h3>
+      </div>
+      <div class="modal-body">
+        <p class="modal-message" id="modalMessage"></p>
+        <div class="modal-amount" id="modalAmount"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancel" onclick="hideCloseSessionModal()">
+          Anuluj
+        </button>
+        <button class="modal-btn modal-btn-confirm" onclick="confirmCloseSession()">
+          Zamknij sesję
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

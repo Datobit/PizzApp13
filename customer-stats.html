@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📊 Statystyki Klientów</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: white;
+      padding: 24px;
+      min-height: 100vh;
+      color: #1f2937;
+    }
+    
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    
+    /* Header */
+    .header-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      padding-bottom: 30px;
+      border-bottom: 2px solid rgba(249, 115, 22, 0.2);
+    }
+    
+    h1 {
+      font-size: 3em;
+      font-weight: 800;
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -1px;
+    }
+    
+    .back-btn {
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      color: white;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+    }
+    
+    .back-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4);
+    }
+    
+    .back-btn:active {
+      transform: translateY(0);
+    }
+    
+    .search-container {
+      background: #f8f9fa;
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      padding: 30px;
+      border-radius: 16px;
+      margin-bottom: 40px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 16px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      background: white;
+      color: #1f2937;
+      transition: all 0.3s;
+    }
+    
+    .search-input::placeholder {
+      color: #999;
+    }
+    
+    .search-input:focus {
+      outline: none;
+      border-color: hsl(25 95% 53%);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+    }
+    
+    .search-btn {
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      color: white;
+      padding: 16px 40px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      width: 100%;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+    }
+    
+    .search-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4);
+    }
+    
+    .search-btn:active {
+      transform: translateY(0);
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, rgba(249, 115, 22, 0.02) 100%);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      color: #1f2937;
+      padding: 28px;
+      border-radius: 16px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-8px);
+      border-color: hsl(25 95% 53%);
+      box-shadow: 0 12px 48px rgba(249, 115, 22, 0.2);
+    }
+    
+    .stat-value {
+      font-size: 2.8em;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .stat-label {
+      font-size: 1em;
+      opacity: 0.8;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    
+    .chart-container {
+      background: #f8f9fa;
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      padding: 28px;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+    }
+    
+    .chart-container:hover {
+      border-color: rgba(249, 115, 22, 0.4);
+      box-shadow: 0 12px 48px rgba(249, 115, 22, 0.15);
+    }
+    
+    .chart-container canvas {
+      max-height: 320px;
+      filter: drop-shadow(0 2px 8px rgba(249, 115, 22, 0.1));
+    }
+    
+    .chart-title {
+      font-size: 1.3em;
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Table */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      border: 1px solid rgba(249, 115, 22, 0.2);
+    }
+    
+    .history-table th {
+      background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 95% 45%) 100%);
+      color: white;
+      padding: 18px 16px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.95em;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    
+    .history-table td {
+      padding: 16px;
+      border-bottom: 1px solid rgba(249, 115, 22, 0.1);
+      font-size: 0.95em;
+      word-wrap: break-word;
+      color: #1f2937;
+    }
+    
+    .history-table tbody tr {
+      transition: all 0.3s;
+    }
+    
+    .history-table tbody tr:hover {
+      background: rgba(249, 115, 22, 0.05);
+      border-left: 4px solid hsl(25 95% 53%);
+    }
+    
+    .history-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* States */
+    .no-data {
+      text-align: center;
+      padding: 80px 40px;
+      color: #999;
+      font-size: 1.3em;
+      background: #f8f9fa;
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 60px 40px;
+      font-size: 1.5em;
+      color: hsl(25 95% 53%);
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    
+    /* Keyboard */
+    .keyboard-container {
+      background: #1f2937;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+    
+    .keyboard-row {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    
+    .keyboard-row.row-numbers {
+      grid-template-columns: repeat(10, 1fr);
+    }
+    
+    .keyboard-row.row-qwerty {
+      grid-template-columns: repeat(10, 1fr);
+    }
+    
+    .keyboard-row.row-asdf {
+      grid-template-columns: repeat(9, 1fr);
+    }
+    
+    .keyboard-row.row-zxcv {
+      grid-template-columns: 0.8fr repeat(7, 1fr) 1.2fr;
+    }
+    
+    .keyboard-row.row-bottom {
+      grid-template-columns: 1.5fr 0.8fr 0.6fr 3fr 0.6fr 1.5fr;
+    }
+    
+    .keyboard-row.row-polish {
+      grid-template-columns: repeat(9, 1fr);
+    }
+    
+    .key {
+      background: #4b5563;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    
+    .key:hover {
+      background: #6b7280;
+    }
+    
+    .key:active {
+      background: #9ca3af;
+      transform: scale(0.95);
+    }
+    
+    .key.special {
+      background: #374151;
+      font-size: 14px;
+    }
+    
+    .key.shift.active,
+    .key.pl.active {
+      background: #0d9488;
+    }
+    
+    .key.enter {
+      background: #14b8a6;
+    }
+    
+    .key.enter:hover {
+      background: #0d9488;
+    }
+    
+    .key.polish-row {
+      background: #0f766e;
+    }
+    
+    .key.polish-row:hover {
+      background: #0d9488;
+    }
+    
+    @media (max-width: 1200px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      h1 {
+        font-size: 2.2em;
+      }
+      
+      .header-section {
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-section">
+      <h1>📊 Statystyki Klientów</h1>
+      <button class="back-btn" onclick="window.location.href='/'">← Powrót</button>
+    </div>
+    
+    <div class="search-container">
+      <input 
+        type="text" 
+        id="searchInput" 
+        class="search-input" 
+        placeholder="Wpisz numer telefonu lub adres (np. 123456789 lub Rondo)..."
+        onfocus="setActiveInput(this)"
+      >
+      <button class="search-btn" onclick="searchStats()">🔍 Szukaj statystyk</button>
+      
+      <!-- Klawiatura ekranowa -->
+      <div class="keyboard-container" id="keyboard">
+        <!-- Będzie generowana przez JS -->
+      </div>
+    </div>
+    
+    <div id="loadingDiv" class="loading hidden">
+      ⏳ Ładowanie danych...
+    </div>
+    
+    <div id="resultsDiv" class="hidden">
+      <!-- Metryki -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="totalOrders">0</div>
+          <div class="stat-label">📊 Liczba zamówień</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="totalAmount">0 PLN</div>
+          <div class="stat-label">💰 Łączna kwota</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="avgAmount">0 PLN</div>
+          <div class="stat-label">📈 Średnia kwota zamówienia</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="couponPercent">0%</div>
+          <div class="stat-label">🎫 Udział kuponów</div>
+          <div style="font-size: 0.9em; margin-top: 10px; opacity: 0.8;" id="couponDetails">(0/0)</div>
+        </div>
+      </div>
+      
+      <!-- Wykresy - rząd 1: Pizze i Kupony -->
+      <div class="charts-grid">
+        <div class="chart-container">
+          <h3 class="chart-title">🍕 Najczęściej zamawiane pizze</h3>
+          <canvas id="pizzaChart"></canvas>
+        </div>
+        
+        <div class="chart-container">
+          <h3 class="chart-title">🎫 Kupony vs Standardowe</h3>
+          <canvas id="couponChart"></canvas>
+        </div>
+      </div>
+      
+      <!-- Wykresy - rząd 2: Dni tygodnia i Pory dnia -->
+      <div class="charts-grid">
+        <div class="chart-container">
+          <h3 class="chart-title">📅 Zamówienia wg dni tygodnia</h3>
+          <canvas id="weekdayChart"></canvas>
+        </div>
+        
+        <div class="chart-container">
+          <h3 class="chart-title">🕐 Zamówienia wg pory dnia</h3>
+          <canvas id="timeChart"></canvas>
+        </div>
+      </div>
+      
+      <!-- Historia -->
+      <div class="chart-container" style="grid-column: 1 / -1;">
+        <h3 class="chart-title">📜 Historia zamówień</h3>
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th id="contactHeader">Telefon/Adres</th>
+              <th>Pizze</th>
+              <th>Cena</th>
+              <th>Płatność</th>
+              <th>Kupony</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <div id="noDataDiv" class="no-data hidden">
+      🔍 Nie znaleziono zamówień dla podanego numeru telefonu lub adresu
+    </div>
+  </div>
+  
+  <script>
+    let charts = {};
+    
+    async function searchStats() {
+      const query = document.getElementById('searchInput').value.trim();
+      
+      if (!query) {
+        alert('Wprowadź numer telefonu lub adres!');
+        return;
+      }
+      
+      // Pokaż loading
+      document.getElementById('loadingDiv').classList.remove('hidden');
+      document.getElementById('resultsDiv').classList.add('hidden');
+      document.getElementById('noDataDiv').classList.add('hidden');
+      
+      try {
+        const response = await fetch(`/customer-stats?query=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        
+        if (!data.orders || data.orders.length === 0) {
+          document.getElementById('loadingDiv').classList.add('hidden');
+          document.getElementById('noDataDiv').classList.remove('hidden');
+          return;
+        }
+        
+        // Przetwórz dane i wyświetl
+        processAndDisplayData(data.orders, data.pizzas, query);
+        
+        document.getElementById('loadingDiv').classList.add('hidden');
+        document.getElementById('resultsDiv').classList.remove('hidden');
+        
+      } catch (error) {
+        alert('Błąd: ' + error.message);
+        document.getElementById('loadingDiv').classList.add('hidden');
+      }
+    }
+    
+    function processAndDisplayData(orders, pizzas, query) {
+      // Metryki
+      const totalOrders = orders.length;
+      const totalAmount = orders.reduce((sum, o) => sum + (parseFloat(o.cena_calkowita) || 0), 0);
+      const avgAmount = totalAmount / totalOrders;
+      
+      // Kupony
+      const couponOrders = orders.filter(o => o.is_kupony === 1).length;
+      const couponPercent = ((couponOrders / totalOrders) * 100).toFixed(2);
+      
+      document.getElementById('totalOrders').textContent = totalOrders;
+      document.getElementById('totalAmount').textContent = totalAmount.toFixed(2) + ' PLN';
+      document.getElementById('avgAmount').textContent = avgAmount.toFixed(2) + ' PLN';
+      document.getElementById('couponPercent').textContent = couponPercent + '%';
+      document.getElementById('couponDetails').textContent = `(${couponOrders}/${totalOrders})`;
+      
+      // Analiza pizz
+      const pizzaCount = {};
+      orders.forEach(order => {
+        if (order.pizze) {
+          try {
+            const pizzeArray = JSON.parse(order.pizze);
+            pizzeArray.forEach(pizza => {
+              const pizzaData = pizzas.find(p => p.id === pizza.id);
+              const name = pizzaData ? pizzaData.nazwa : `Pizza ${pizza.id}`;
+              pizzaCount[name] = (pizzaCount[name] || 0) + 1;
+            });
+          } catch (e) {}
+        }
+      });
+      
+      // Kupony vs standardowe
+      const standardOrders = totalOrders - couponOrders;
+      
+      // Dni tygodnia
+      const weekdayCount = [0, 0, 0, 0, 0, 0, 0]; // Niedz, Pon, Wt, Śr, Czw, Pt, Sob
+      orders.forEach(order => {
+        const date = new Date(order.created_at);
+        weekdayCount[date.getDay()]++;
+      });
+      
+      // Pory dnia
+      const timeCount = { rano: 0, dzien: 0, wieczor: 0 };
+      orders.forEach(order => {
+        const date = new Date(order.created_at);
+        const hour = date.getHours();
+        if (hour >= 11 && hour < 15) timeCount.rano++;
+        else if (hour >= 15 && hour < 19) timeCount.dzien++;
+        else if (hour >= 19 && hour <= 23) timeCount.wieczor++;
+      });
+      
+      // Wykresy
+      createPizzaChart(pizzaCount);
+      createCouponChart(couponOrders, standardOrders);
+      createWeekdayChart(weekdayCount);
+      createTimeChart(timeCount);
+      
+      // Historia
+      displayHistory(orders, pizzas, query);
+    }
+    
+    function createPizzaChart(pizzaCount) {
+      const ctx = document.getElementById('pizzaChart');
+      if (charts.pizza) charts.pizza.destroy();
+      
+      const sortedPizzas = Object.entries(pizzaCount)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+      
+      const colors = [
+        '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+        '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B739', '#52C7A1'
+      ];
+      
+      charts.pizza = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: sortedPizzas.map(p => p[0]),
+          datasets: [{
+            data: sortedPizzas.map(p => p[1]),
+            backgroundColor: colors,
+            borderColor: 'white',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { 
+              position: 'bottom',
+              labels: {
+                color: '#000',
+                font: { size: 13, weight: '500' },
+                padding: 15
+              }
+            }
+          }
+        }
+      });
+    }
+    
+    function createCouponChart(coupon, standard) {
+      const ctx = document.getElementById('couponChart');
+      if (charts.coupon) charts.coupon.destroy();
+      
+      charts.coupon = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Kupony', 'Standardowe'],
+          datasets: [{
+            data: [coupon, standard],
+            backgroundColor: ['hsl(25 95% 53%)', 'rgba(248, 113, 113, 0.6)'],
+            borderColor: 'white',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { 
+              position: 'bottom',
+              labels: {
+                color: '#000',
+                font: { size: 13, weight: '500' },
+                padding: 15
+              }
+            }
+          }
+        }
+      });
+    }
+    
+    function createWeekdayChart(weekdayCount) {
+      const ctx = document.getElementById('weekdayChart');
+      if (charts.weekday) charts.weekday.destroy();
+      
+      charts.weekday = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Niedz', 'Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob'],
+          datasets: [{
+            label: 'Liczba zamówień',
+            data: weekdayCount,
+            backgroundColor: 'hsl(25 95% 53%)',
+            borderColor: 'hsl(25 95% 45%)',
+            borderWidth: 2,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { 
+              beginAtZero: true,
+              ticks: { color: '#000' },
+              grid: { color: 'rgba(249, 115, 22, 0.1)' }
+            },
+            x: {
+              ticks: { color: '#000' },
+              grid: { color: 'rgba(249, 115, 22, 0.1)' }
+            }
+          }
+        }
+      });
+    }
+    
+    function createTimeChart(timeCount) {
+      const ctx = document.getElementById('timeChart');
+      if (charts.time) charts.time.destroy();
+      
+      charts.time = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Rano (11-14)', 'Dzień (15-18)', 'Wieczór (19-23)'],
+          datasets: [{
+            label: 'Liczba zamówień',
+            data: [timeCount.rano, timeCount.dzien, timeCount.wieczor],
+            backgroundColor: [
+              'hsl(25 95% 53%)',
+              'hsl(25 85% 60%)',
+              'hsl(25 100% 48%)'
+            ],
+            borderColor: [
+              'hsl(25 95% 45%)',
+              'hsl(25 80% 50%)',
+              'hsl(25 95% 40%)'
+            ],
+            borderWidth: 2,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { 
+              beginAtZero: true,
+              ticks: { color: '#000' },
+              grid: { color: 'rgba(249, 115, 22, 0.1)' }
+            },
+            x: {
+              ticks: { color: '#000' },
+              grid: { color: 'rgba(249, 115, 22, 0.1)' }
+            }
+          }
+        }
+      });
+    }
+    
+    function displayHistory(orders, pizzas, query) {
+      const tbody = document.getElementById('historyBody');
+      tbody.innerHTML = '';
+      
+      // Sprawdź czy query to telefon (same cyfry lub cyfry ze spacjami)
+      const isPhoneQuery = /^[0-9\s]+$/.test(query);
+      
+      // Zaktualizuj nagłówek kolumny
+      const header = document.getElementById('contactHeader');
+      header.textContent = isPhoneQuery ? 'Adres' : 'Telefon';
+      
+      orders.forEach(order => {
+        const date = new Date(order.created_at).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        
+        // Wybierz co pokazać w kolumnie kontaktu
+        const contactInfo = isPhoneQuery ? order.adres : order.telefon;
+        
+        let pizzeText = '-';
+        if (order.pizze) {
+          try {
+            const pizzeArray = JSON.parse(order.pizze);
+            pizzeText = pizzeArray.map(pizza => {
+              const pizzaData = pizzas.find(p => p.id === pizza.id);
+              return pizzaData ? pizzaData.nazwa : `Pizza ${pizza.id}`;
+            }).join(', ');
+          } catch (e) {}
+        }
+        
+        const row = `
+          <tr>
+            <td>${date}</td>
+            <td>${contactInfo || '-'}</td>
+            <td>${pizzeText}</td>
+            <td>${order.cena_calkowita} PLN</td>
+            <td>${order.platnosc}</td>
+            <td>${order.is_kupony === 1 ? '✅' : '❌'}</td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    }
+    
+    // Enter key support
+    document.getElementById('searchInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') searchStats();
+    });
+    
+    // ========== KLAWIATURA EKRANOWA ==========
+    let activeInput = null;
+    let capsLock = false;
+    let showPolishChars = true;
+    let keyboardType = 'text'; // 'text' lub 'numeric'
+    
+    function setActiveInput(input) {
+      activeInput = input;
+      input.focus();
+    }
+    
+    function insertText(text) {
+      if (!activeInput) return;
+      
+      activeInput.focus();
+      
+      const start = activeInput.selectionStart ?? activeInput.value.length;
+      const end = activeInput.selectionEnd ?? activeInput.value.length;
+      const currentValue = activeInput.value;
+      const newValue = currentValue.substring(0, start) + text + currentValue.substring(end);
+      
+      activeInput.value = newValue;
+      activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+      
+      const newPos = start + text.length;
+      activeInput.setSelectionRange(newPos, newPos);
+      activeInput.focus();
+    }
+    
+    function deleteChar() {
+      if (!activeInput) return;
+      
+      activeInput.focus();
+      
+      const start = activeInput.selectionStart ?? activeInput.value.length;
+      const end = activeInput.selectionEnd ?? activeInput.value.length;
+      const currentValue = activeInput.value;
+      
+      if (start === end && start > 0) {
+        const newValue = currentValue.substring(0, start - 1) + currentValue.substring(start);
+        activeInput.value = newValue;
+        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        activeInput.setSelectionRange(start - 1, start - 1);
+        activeInput.focus();
+      } else if (start !== end) {
+        const newValue = currentValue.substring(0, start) + currentValue.substring(end);
+        activeInput.value = newValue;
+        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        activeInput.setSelectionRange(start, start);
+        activeInput.focus();
+      }
+    }
+    
+    function generateKeyboard() {
+      const container = document.getElementById('keyboard');
+      if (!container) return;
+      
+      container.innerHTML = `
+        <div id="keyboard_text" class="keyboard-text">
+          <!-- Rząd 1: Cyfry -->
+          <div class="keyboard-row row-numbers">
+            ${['1','2','3','4','5','6','7','8','9','0'].map(k => 
+              `<button class="key" onclick="insertText('${k}')">${k}</button>`
+            ).join('')}
+          </div>
+          
+          <!-- Rząd polskich znaków (ukryty domyślnie) -->
+          <div id="polish_row" class="keyboard-row row-polish" style="display: grid; background: #0f766e; padding: 8px; border-radius: 6px; margin-bottom: 6px;">
+            ${['Ą','Ć','Ę','Ł','Ń','Ó','Ś','Ź','Ż'].map(k => 
+              `<button class="key polish-row" onclick="insertText(capsLock ? '${k}' : '${k.toLowerCase()}')">${k}</button>`
+            ).join('')}
+          </div>
+          
+          <!-- Rząd 2: QWERTYUIOP -->
+          <div class="keyboard-row row-qwerty">
+            ${['Q','W','E','R','T','Y','U','I','O','P'].map(k => 
+              `<button class="key" onclick="insertText(capsLock ? '${k}' : '${k.toLowerCase()}')">${k}</button>`
+            ).join('')}
+          </div>
+          
+          <!-- Rząd 3: ASDFGHJKL -->
+          <div class="keyboard-row row-asdf">
+            ${['A','S','D','F','G','H','J','K','L'].map(k => 
+              `<button class="key" onclick="insertText(capsLock ? '${k}' : '${k.toLowerCase()}')">${k}</button>`
+            ).join('')}
+          </div>
+          
+          <!-- Rząd 4: Shift, ZXCVBNM, Backspace -->
+          <div class="keyboard-row row-zxcv">
+            <button class="key special shift" id="shift_btn" onclick="toggleCapsLock()">
+              <span id="shift_icon">⇧</span>
+            </button>
+            ${['Z','X','C','V','B','N','M'].map(k => 
+              `<button class="key" onclick="insertText(capsLock ? '${k}' : '${k.toLowerCase()}')">${k}</button>`
+            ).join('')}
+            <button class="key special" style="background: #dc2626; font-weight: bold;" onclick="deleteChar()">⌫</button>
+          </div>
+          
+          <!-- Rząd 5: 123, PL, przecinek, spacja, kropka, enter -->
+          <div class="keyboard-row row-bottom">
+            <button class="key special" onclick="switchToNumeric()">123</button>
+            <button class="key special pl" id="pl_btn" onclick="togglePolish()">PL</button>
+            <button class="key" onclick="insertText('/')">/</button>
+            <button class="key" onclick="insertText(' ')"></button>
+            <button class="key" onclick="insertText('.')">.</button>
+            <button class="key special enter" onclick="if(activeInput)activeInput.blur()">↵</button>
+          </div>
+        </div>
+        
+        <div id="keyboard_numeric" class="keyboard-numeric" style="display: none;">
+          <!-- Rząd 1: 7 8 9 -->
+          <div class="keyboard-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="key" onclick="insertText('7')">7</button>
+            <button class="key" onclick="insertText('8')">8</button>
+            <button class="key" onclick="insertText('9')">9</button>
+          </div>
+          
+          <!-- Rząd 2: 4 5 6 -->
+          <div class="keyboard-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="key" onclick="insertText('4')">4</button>
+            <button class="key" onclick="insertText('5')">5</button>
+            <button class="key" onclick="insertText('6')">6</button>
+          </div>
+          
+          <!-- Rząd 3: 1 2 3 -->
+          <div class="keyboard-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="key" onclick="insertText('1')">1</button>
+            <button class="key" onclick="insertText('2')">2</button>
+            <button class="key" onclick="insertText('3')">3</button>
+          </div>
+          
+          <!-- Rząd 4: . 0 DEL -->
+          <div class="keyboard-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button class="key" onclick="insertText('.')">.</button>
+            <button class="key" onclick="insertText('0')">0</button>
+            <button class="key special" onclick="deleteChar()" style="background: #ef4444;">DEL</button>
+          </div>
+          
+          <!-- Rząd 5: ABC, Enter -->
+          <div class="keyboard-row" style="grid-template-columns: 2fr 1fr;">
+            <button class="key special" onclick="switchToText()">ABC</button>
+            <button class="key special enter" onclick="if(activeInput)activeInput.blur()">↵</button>
+          </div>
+        </div>
+      `;
+    }
+    
+    function toggleCapsLock() {
+      capsLock = !capsLock;
+      const btn = document.getElementById('shift_btn');
+      const icon = document.getElementById('shift_icon');
+      if (btn) {
+        btn.classList.toggle('active', capsLock);
+      }
+      if (icon) {
+        icon.textContent = capsLock ? '⇪' : '⇧';
+      }
+      updatePolishKeys();
+    }
+    
+    function togglePolish() {
+      showPolishChars = !showPolishChars;
+      const polishRow = document.getElementById('polish_row');
+      const plBtn = document.getElementById('pl_btn');
+      
+      if (polishRow) {
+        polishRow.style.display = showPolishChars ? 'grid' : 'none';
+      }
+      if (plBtn) {
+        plBtn.classList.toggle('active', showPolishChars);
+      }
+    }
+    
+    function updatePolishKeys() {
+      const polishRow = document.getElementById('polish_row');
+      if (!polishRow) return;
+      
+      const buttons = polishRow.querySelectorAll('button');
+      const chars = ['Ą','Ć','Ę','Ł','Ń','Ó','Ś','Ź','Ż'];
+      
+      buttons.forEach((btn, idx) => {
+        const char = chars[idx];
+        btn.textContent = capsLock ? char : char.toLowerCase();
+        btn.onclick = () => insertText(capsLock ? char : char.toLowerCase());
+      });
+    }
+    
+    function switchToNumeric() {
+      const textKeyboard = document.getElementById('keyboard_text');
+      const numericKeyboard = document.getElementById('keyboard_numeric');
+      
+      if (textKeyboard) textKeyboard.style.display = 'none';
+      if (numericKeyboard) numericKeyboard.style.display = 'block';
+    }
+    
+    function switchToText() {
+      const textKeyboard = document.getElementById('keyboard_text');
+      const numericKeyboard = document.getElementById('keyboard_numeric');
+      
+      if (textKeyboard) textKeyboard.style.display = 'block';
+      if (numericKeyboard) numericKeyboard.style.display = 'none';
+    }
+    
+    // Inicjalizacja klawiatury
+    generateKeyboard();
+  </script>
+</body>
+</html>

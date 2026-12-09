@@ -1,0 +1,57 @@
+name: smartpizzapp13
+
+services:
+  # Baza danych MariaDB
+  mariadb:
+    image: mariadb:11.2
+    container_name: smartpizza-mariadb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-SmartPizzApp13}
+      MYSQL_USER: ${DB_USER:-smartpizza}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pizzapass123}
+    ports:
+      - "${DB_EXPOSE:-3306}:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - smartpizza-network
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Next.js (formularz zamówień, port 3000) + orders-viewer (panel zamówień/kuchnia, port 3006)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartpizza-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+      - "${ORDERS_PORT:-3006}:3006"
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-SmartPizzApp13}
+      DB_USER: ${DB_USER:-smartpizza}
+      DB_PASSWORD: ${DB_PASSWORD:-pizzapass123}
+      NODE_ENV: production
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - smartpizza-network
+    # Drukarka paragonów (odkomentuj na maszynie z podłączoną drukarką USB):
+    # devices:
+    #   - /dev/usb/lp0:/dev/usb/lp0
+
+networks:
+  smartpizza-network:
+    driver: bridge
+
+volumes:
+  mariadb_data:

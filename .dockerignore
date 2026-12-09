@@ -1,0 +1,38 @@
+# Node
+node_modules
+npm-debug.log
+
+# Next.js
+.next
+out
+*.log
+
+# Environment
+.env
+.env.local
+.env*.local
+
+# Git
+.git
+.gitignore
+
+# Testing
+coverage
+
+# Editor
+.vscode
+.idea
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.db-journal
+*.db.bak
+*.sqbpro
+
+# Other
+README.md
+*.md
